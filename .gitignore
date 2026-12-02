@@ -1,0 +1,16 @@
+# Visual Studio & .NET Build Artifacts
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Runtime Logs
+logs/
+
+# Firebase Credentials & Local Config (NEVER commit secrets)
+firebase-key.json
+*-firebase-adminsdk-*.json
+appsettings.local.json

@@ -244,3 +244,4 @@ public partial class DatabaseConfigDialog : Form
         return true;
     }
 }
+

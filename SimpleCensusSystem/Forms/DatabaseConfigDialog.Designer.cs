@@ -427,3 +427,4 @@ partial class DatabaseConfigDialog
     private Button btnSave = null!;
     private Button btnCancel = null!;
 }
+

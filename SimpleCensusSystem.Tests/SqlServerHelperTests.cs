@@ -82,3 +82,4 @@ public class SqlServerHelperTests
         Assert.Throws<SqlConfigurationException>(() => SqlServerHelper.ValidateSettings(settings));
     }
 }
+

@@ -58,3 +58,4 @@ public sealed class SqlServerSettings
 
     public int ConnectTimeoutSeconds { get; set; } = 10;
 }
+

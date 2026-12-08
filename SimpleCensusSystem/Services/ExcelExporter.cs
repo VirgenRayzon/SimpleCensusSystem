@@ -37,7 +37,7 @@ public static class ExcelExporter
         // Title Banner (Row 1)
         IXLRange titleRange = ws.Range("A1:G1");
         titleRange.Merge();
-        titleRange.Value = "SIMPLE CENSUS REPORT";
+        titleRange.Value = "NEIGHBORHOOD CENSUS REPORT";
         titleRange.Style.Font.Bold = true;
         titleRange.Style.Font.FontSize = 15;
         titleRange.Style.Font.FontColor = XLColor.White;

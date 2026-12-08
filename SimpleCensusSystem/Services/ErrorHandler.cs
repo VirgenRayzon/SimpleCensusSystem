@@ -2,12 +2,13 @@ using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using Grpc.Core;
+using Microsoft.Data.SqlClient;
 using SimpleCensusSystem.Data;
 
 namespace SimpleCensusSystem.Services;
 
 /// <summary>
-/// Translates runtime, Firebase, and file I/O exceptions into user-friendly messages and logs technical details.
+/// Translates runtime, SQL Server, Firebase, and file I/O exceptions into user-friendly messages and logs technical details.
 /// </summary>
 public static class ErrorHandler
 {
@@ -20,11 +21,11 @@ public static class ErrorHandler
 
         if (owner is not null)
         {
-            MessageBox.Show(owner, message, "Simple Census System - Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(owner, message, "Neighborhood Census System - Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         else
         {
-            MessageBox.Show(message, "Simple Census System - Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(message, "Neighborhood Census System - Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -34,10 +35,13 @@ public static class ErrorHandler
 
         return ex switch
         {
+            SqlConfigurationException sqlConfigEx => sqlConfigEx.Message,
             FirebaseConfigurationException configEx => configEx.Message,
             DuplicateResidentException dupEx => dupEx.Message,
+            KeyNotFoundException notFoundEx => notFoundEx.Message,
+            SqlException sqlEx => GetFriendlySqlMessage(sqlEx.Number, sqlEx.Message),
             RpcException rpcEx => MapRpcException(rpcEx),
-            OperationCanceledException => "The operation timed out while communicating with Firebase. Please check your internet connection and try again.",
+            OperationCanceledException => "The operation timed out while communicating with the database. Please check your connection and try again.",
             HttpRequestException => "A network error occurred while connecting to Firebase. Please verify your internet connection.",
             FileNotFoundException fileEx => $"A required file could not be found: {Path.GetFileName(fileEx.FileName)}",
             UnauthorizedAccessException => "Access was denied when reading or writing a file. Try choosing a different folder such as Documents or Desktop.",
@@ -45,6 +49,25 @@ public static class ErrorHandler
             JsonException => "The configuration or credentials JSON file is invalid. Please verify its contents and try again.",
             ArgumentException argEx => argEx.Message,
             _ => "An unexpected error occurred. Technical details have been recorded in logs\\error.log."
+        };
+    }
+
+    public static string GetFriendlySqlMessage(int errorNumber, string rawMessage)
+    {
+        return errorNumber switch
+        {
+            -1 or 2 or 53 or 258 or 10060 or 10061 or 11001 =>
+                @"Cannot connect to the SQL Server instance. Verify that the SQL Server service (e.g., .\SQLEXPRESS) or LocalDB instance is running and check 'Database Config'.",
+            18456 =>
+                "SQL Server login failed. Please verify Windows Authentication or your SQL username and password in 'Database Config'.",
+            4060 =>
+                "Cannot open the configured SQL Server database. Verify the database name and permissions in 'Database Config'.",
+            208 =>
+                "The census table does not exist in the selected SQL Server database yet. Click 'Refresh' or 'Save & Connect' to initialize it.",
+            2627 or 2601 =>
+                "A resident with the same details already exists in SQL Server. Duplicate residents are not allowed.",
+            _ =>
+                $"A SQL Server error occurred while processing your request (Error {errorNumber}). Check logs\\error.log for details."
         };
     }
 

@@ -21,7 +21,7 @@ internal static class Program
                 ErrorHandler.LogError(ex, "AppDomain Unhandled Exception");
                 MessageBox.Show(
                     ErrorHandler.GetFriendlyMessage(ex),
-                    "Simple Census System - Unexpected Error",
+                    "Neighborhood Census System - Unexpected Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }

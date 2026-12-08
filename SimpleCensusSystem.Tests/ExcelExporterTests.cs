@@ -47,7 +47,7 @@ public class ExcelExporterTests
             using var workbook = new XLWorkbook(tempPath);
             IXLWorksheet ws = workbook.Worksheet(ExcelExporter.WorksheetName);
 
-            Assert.Equal("SIMPLE CENSUS REPORT", ws.Cell("A1").GetString());
+            Assert.Equal("NEIGHBORHOOD CENSUS REPORT", ws.Cell("A1").GetString());
             Assert.Equal("No.", ws.Cell("A7").GetString());
             Assert.Equal("House No.", ws.Cell("E7").GetString());
             Assert.Equal("189-B", ws.Cell("E8").GetString());

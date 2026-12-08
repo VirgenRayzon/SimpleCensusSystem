@@ -5,6 +5,10 @@ namespace SimpleCensusSystem.Models;
 /// </summary>
 public sealed class AppSettings
 {
+    public string DatabaseProvider { get; set; } = DatabaseProviders.SqlServer;
+
+    public SqlServerSettings SqlServer { get; set; } = new();
+
     public FirebaseSettings Firebase { get; set; } = new();
 }
 

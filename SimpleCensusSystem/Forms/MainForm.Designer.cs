@@ -26,7 +26,7 @@ partial class MainForm
         lblAppTitle = new Label();
         lblAppSubtitle = new Label();
         lblSummaryStats = new Label();
-        btnFirebaseConfig = new Button();
+        btnDatabaseConfig = new Button();
 
         pnlMain = new TableLayoutPanel();
         pnlInputCard = new Panel();
@@ -85,7 +85,7 @@ partial class MainForm
 
         // pnlHeader
         pnlHeader.BackColor = Color.FromArgb(30, 58, 95);
-        pnlHeader.Controls.Add(btnFirebaseConfig);
+        pnlHeader.Controls.Add(btnDatabaseConfig);
         pnlHeader.Controls.Add(lblSummaryStats);
         pnlHeader.Controls.Add(lblAppSubtitle);
         pnlHeader.Controls.Add(lblAppTitle);
@@ -104,7 +104,7 @@ partial class MainForm
         lblAppTitle.Name = "lblAppTitle";
         lblAppTitle.Size = new Size(211, 26);
         lblAppTitle.TabIndex = 0;
-        lblAppTitle.Text = "Simple Census System";
+        lblAppTitle.Text = "Neighborhood Census System";
 
         // lblAppSubtitle
         lblAppSubtitle.AutoSize = true;
@@ -114,7 +114,7 @@ partial class MainForm
         lblAppSubtitle.Name = "lblAppSubtitle";
         lblAppSubtitle.Size = new Size(256, 15);
         lblAppSubtitle.TabIndex = 1;
-        lblAppSubtitle.Text = "Firebase Cloud Firestore  |  Excel Export Ready";
+        lblAppSubtitle.Text = "SQL Server / LocalDB  |  Firebase  |  Excel Export Ready";
 
         // lblSummaryStats
         lblSummaryStats.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -128,21 +128,21 @@ partial class MainForm
         lblSummaryStats.Text = "Total: 0   |   Owners: 0   |   Renters: 0   |   Sharers: 0";
         lblSummaryStats.TextAlign = ContentAlignment.MiddleRight;
 
-        // btnFirebaseConfig
-        btnFirebaseConfig.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnFirebaseConfig.BackColor = Color.FromArgb(51, 65, 85);
-        btnFirebaseConfig.Cursor = Cursors.Hand;
-        btnFirebaseConfig.FlatAppearance.BorderColor = Color.FromArgb(100, 116, 139);
-        btnFirebaseConfig.FlatStyle = FlatStyle.Flat;
-        btnFirebaseConfig.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-        btnFirebaseConfig.ForeColor = Color.White;
-        btnFirebaseConfig.Location = new Point(954, 17);
-        btnFirebaseConfig.Name = "btnFirebaseConfig";
-        btnFirebaseConfig.Size = new Size(128, 34);
-        btnFirebaseConfig.TabIndex = 3;
-        btnFirebaseConfig.Text = "Firebase Config";
-        btnFirebaseConfig.UseVisualStyleBackColor = false;
-        btnFirebaseConfig.Click += btnFirebaseConfig_Click;
+        // btnDatabaseConfig
+        btnDatabaseConfig.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnDatabaseConfig.BackColor = Color.FromArgb(51, 65, 85);
+        btnDatabaseConfig.Cursor = Cursors.Hand;
+        btnDatabaseConfig.FlatAppearance.BorderColor = Color.FromArgb(100, 116, 139);
+        btnDatabaseConfig.FlatStyle = FlatStyle.Flat;
+        btnDatabaseConfig.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        btnDatabaseConfig.ForeColor = Color.White;
+        btnDatabaseConfig.Location = new Point(954, 17);
+        btnDatabaseConfig.Name = "btnDatabaseConfig";
+        btnDatabaseConfig.Size = new Size(128, 34);
+        btnDatabaseConfig.TabIndex = 3;
+        btnDatabaseConfig.Text = "Database Config";
+        btnDatabaseConfig.UseVisualStyleBackColor = false;
+        btnDatabaseConfig.Click += btnDatabaseConfig_Click;
 
         // pnlMain
         pnlMain.BackColor = Color.FromArgb(241, 245, 249);
@@ -620,7 +620,7 @@ partial class MainForm
         lblConnectionStatus.ForeColor = Color.FromArgb(71, 85, 105);
         lblConnectionStatus.Name = "lblConnectionStatus";
         lblConnectionStatus.Size = new Size(146, 21);
-        lblConnectionStatus.Text = "Firebase: Connecting...";
+        lblConnectionStatus.Text = "Database: Connecting...";
 
         // lblActionStatus
         lblActionStatus.Name = "lblActionStatus";
@@ -656,7 +656,7 @@ partial class MainForm
         MinimumSize = new Size(1020, 640);
         Name = "MainForm";
         StartPosition = FormStartPosition.CenterScreen;
-        Text = "Simple Census System";
+        Text = "Neighborhood Census System";
         Load += MainForm_Load;
 
         pnlHeader.ResumeLayout(false);
@@ -679,7 +679,7 @@ partial class MainForm
     private Label lblAppTitle = null!;
     private Label lblAppSubtitle = null!;
     private Label lblSummaryStats = null!;
-    private Button btnFirebaseConfig = null!;
+    private Button btnDatabaseConfig = null!;
     private TableLayoutPanel pnlMain = null!;
     private Panel pnlInputCard = null!;
     private Label lblInputSectionTitle = null!;

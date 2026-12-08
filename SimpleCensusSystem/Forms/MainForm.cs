@@ -6,12 +6,12 @@ using SimpleCensusSystem.Services;
 namespace SimpleCensusSystem.Forms;
 
 /// <summary>
-/// Main application window for managing census records, Firebase Cloud Firestore sync, and Excel exports.
+/// Main application window for managing census records across SQL Server / LocalDB or Firebase Cloud Firestore, with Excel exports.
 /// </summary>
 public partial class MainForm : Form
 {
     private ICensusRepository? _repository;
-    private FirebaseSettings _firebaseSettings = new();
+    private AppSettings _appSettings = new();
     private List<Resident> _allResidents = new();
     private List<Resident> _filteredResidents = new();
     private string? _selectedResidentId;
@@ -39,50 +39,68 @@ public partial class MainForm : Form
         cmbFilterStatus.SelectedIndex = 0;
     }
 
+    private string ActiveProviderLabel =>
+        _appSettings.DatabaseProvider == DatabaseProviders.Firebase ? "Firebase" : "SQL Server";
+
     private async void MainForm_Load(object? sender, EventArgs e)
     {
-        await InitializeFirebaseAndLoadAsync(promptConfigIfMissing: true);
+        await InitializeDatabaseAndLoadAsync(promptConfigIfMissing: true);
     }
 
-    private async Task InitializeFirebaseAndLoadAsync(bool promptConfigIfMissing)
+    private async Task InitializeDatabaseAndLoadAsync(bool promptConfigIfMissing)
     {
-        SetBusyState(true, "Connecting to Firebase Cloud Firestore...");
-        UpdateConnectionBadge("Firebase: Connecting...", Color.FromArgb(71, 85, 105));
+        _appSettings = AppSettingsStore.Load();
+        string providerLabel = ActiveProviderLabel;
+
+        SetBusyState(true, $"Connecting to {providerLabel}...");
+        UpdateConnectionBadge($"{providerLabel}: Connecting...", Color.FromArgb(71, 85, 105));
 
         try
         {
-            _firebaseSettings = FirebaseHelper.LoadSettings();
-            var db = await FirebaseHelper.CreateFirestoreDbAsync(_firebaseSettings);
-            var repo = new CensusRepository(db, _firebaseSettings.CollectionName);
+            ICensusRepository repo;
+            string connectedBadgeText;
+
+            if (_appSettings.DatabaseProvider == DatabaseProviders.Firebase)
+            {
+                var db = await FirebaseHelper.CreateFirestoreDbAsync(_appSettings.Firebase);
+                repo = new CensusRepository(db, _appSettings.Firebase.CollectionName);
+                connectedBadgeText = $"Firebase: Connected ({_appSettings.Firebase.ProjectId})";
+            }
+            else
+            {
+                repo = new SqlCensusRepository(_appSettings.SqlServer);
+                connectedBadgeText = $"SQL Server: Connected ({_appSettings.SqlServer.Server} / {_appSettings.SqlServer.Database})";
+            }
+
             await repo.TestConnectionAsync();
 
             _repository = repo;
             _isConnected = true;
-            UpdateConnectionBadge($"Firebase: Connected ({_firebaseSettings.ProjectId})", Color.FromArgb(22, 163, 74));
+            UpdateConnectionBadge(connectedBadgeText, Color.FromArgb(22, 163, 74));
 
             await LoadResidentsInternalAsync();
         }
-        catch (FirebaseConfigurationException configEx)
+        catch (Exception configEx) when (configEx is FirebaseConfigurationException or SqlConfigurationException)
         {
             _repository = null;
             _isConnected = false;
-            UpdateConnectionBadge("Firebase: Not Configured", Color.FromArgb(217, 119, 6));
-            lblActionStatus.Text = "Configure Firebase credentials to start saving records.";
-            ErrorHandler.LogError(configEx, "Firebase Startup Configuration");
+            UpdateConnectionBadge($"{providerLabel}: Not Configured", Color.FromArgb(217, 119, 6));
+            lblActionStatus.Text = $"Configure {providerLabel} settings to start saving records.";
+            ErrorHandler.LogError(configEx, $"{providerLabel} Startup Configuration");
 
             if (promptConfigIfMissing)
             {
                 DialogResult choice = MessageBox.Show(
                     this,
-                    $"{configEx.Message}\n\nWould you like to open Firebase Setup now?",
-                    "Firebase Setup Required",
+                    $"{configEx.Message}\n\nWould you like to open Database Configuration now?",
+                    "Database Setup Required",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Information);
 
                 if (choice == DialogResult.Yes)
                 {
                     SetBusyState(false, lblActionStatus.Text);
-                    await OpenFirebaseConfigAsync();
+                    await OpenDatabaseConfigAsync();
                     return;
                 }
             }
@@ -91,9 +109,9 @@ public partial class MainForm : Form
         {
             _repository = null;
             _isConnected = false;
-            UpdateConnectionBadge("Firebase: Offline", Color.FromArgb(220, 38, 38));
-            lblActionStatus.Text = "Unable to connect to Firebase. Click Refresh to retry.";
-            ErrorHandler.HandleError(ex, "Firebase Initialization", this);
+            UpdateConnectionBadge($"{providerLabel}: Offline", Color.FromArgb(220, 38, 38));
+            lblActionStatus.Text = $"Unable to connect to {providerLabel}. Click Refresh to retry.";
+            ErrorHandler.HandleError(ex, $"{providerLabel} Initialization", this);
         }
         finally
         {
@@ -108,7 +126,7 @@ public partial class MainForm : Form
             return;
         }
 
-        lblActionStatus.Text = "Loading census records from Firebase...";
+        lblActionStatus.Text = $"Loading census records from {ActiveProviderLabel}...";
         _allResidents = await _repository.GetAllResidentsAsync();
         ApplyFilterAndBindGrid();
         UpdateSummaryCounts();
@@ -128,7 +146,7 @@ public partial class MainForm : Form
             return;
         }
 
-        SetBusyState(true, "Adding resident to Firebase...");
+        SetBusyState(true, $"Adding resident to {ActiveProviderLabel}...");
         try
         {
             await _repository!.AddResidentAsync(validation.SanitizedResident);
@@ -166,7 +184,7 @@ public partial class MainForm : Form
             return;
         }
 
-        SetBusyState(true, "Updating resident in Firebase...");
+        SetBusyState(true, $"Updating resident in {ActiveProviderLabel}...");
         try
         {
             await _repository!.UpdateResidentAsync(validation.SanitizedResident);
@@ -212,7 +230,7 @@ public partial class MainForm : Form
         }
 
         string deletedSummary = $"{_selectedResident.FullName} ({_selectedResident.FormattedHouseNo})";
-        SetBusyState(true, "Deleting resident from Firebase...");
+        SetBusyState(true, $"Deleting resident from {ActiveProviderLabel}...");
         try
         {
             await _repository!.DeleteResidentAsync(_selectedResidentId);
@@ -246,7 +264,7 @@ public partial class MainForm : Form
 
         if (!_isConnected || _repository is null)
         {
-            await InitializeFirebaseAndLoadAsync(promptConfigIfMissing: true);
+            await InitializeDatabaseAndLoadAsync(promptConfigIfMissing: true);
             return;
         }
 
@@ -258,7 +276,7 @@ public partial class MainForm : Form
         catch (Exception ex)
         {
             _isConnected = false;
-            UpdateConnectionBadge("Firebase: Offline", Color.FromArgb(220, 38, 38));
+            UpdateConnectionBadge($"{ActiveProviderLabel}: Offline", Color.FromArgb(220, 38, 38));
             ErrorHandler.HandleError(ex, "Refresh Residents", this);
             lblActionStatus.Text = "Failed to refresh census records.";
         }
@@ -340,23 +358,23 @@ public partial class MainForm : Form
         }
     }
 
-    private async void btnFirebaseConfig_Click(object? sender, EventArgs e)
+    private async void btnDatabaseConfig_Click(object? sender, EventArgs e)
     {
         if (_isBusy)
         {
             return;
         }
 
-        await OpenFirebaseConfigAsync();
+        await OpenDatabaseConfigAsync();
     }
 
-    private async Task OpenFirebaseConfigAsync()
+    private async Task OpenDatabaseConfigAsync()
     {
-        FirebaseSettings current = FirebaseHelper.LoadSettings();
-        using var dialog = new FirebaseConfigDialog(current);
+        AppSettings current = AppSettingsStore.Load();
+        using var dialog = new DatabaseConfigDialog(current);
         if (dialog.ShowDialog(this) == DialogResult.OK)
         {
-            await InitializeFirebaseAndLoadAsync(promptConfigIfMissing: false);
+            await InitializeDatabaseAndLoadAsync(promptConfigIfMissing: false);
         }
     }
 
@@ -657,7 +675,7 @@ public partial class MainForm : Form
         btnClear.Enabled = !_isBusy;
         btnRefresh.Enabled = !_isBusy;
         btnExportExcel.Enabled = !_isBusy;
-        btnFirebaseConfig.Enabled = !_isBusy;
+        btnDatabaseConfig.Enabled = !_isBusy;
     }
 
     private void UpdateConnectionBadge(string text, Color color)
@@ -675,7 +693,7 @@ public partial class MainForm : Form
 
         MessageBox.Show(
             this,
-            "Firebase Cloud Firestore is not connected yet.\nPlease configure your credentials via 'Firebase Config' or click 'Refresh' to reconnect.",
+            $"{ActiveProviderLabel} is not connected yet.\nPlease check your settings via 'Database Config' or click 'Refresh' to reconnect.",
             "Not Connected",
             MessageBoxButtons.OK,
             MessageBoxIcon.Warning);

@@ -10,47 +10,16 @@ namespace SimpleCensusSystem.Data;
 /// </summary>
 public static class FirebaseHelper
 {
-    private const string SettingsFileName = "appsettings.json";
     private const string PlaceholderProjectId = "YOUR_FIREBASE_PROJECT_ID";
 
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true,
-        WriteIndented = true
-    };
-
-    public static string BaseSettingsPath => Path.Combine(AppContext.BaseDirectory, SettingsFileName);
+    public static string BaseSettingsPath => AppSettingsStore.BaseSettingsPath;
 
     /// <summary>
     /// Reads Firebase settings from appsettings.json in the application base directory.
     /// </summary>
     public static FirebaseSettings LoadSettings()
     {
-        if (!File.Exists(BaseSettingsPath))
-        {
-            return new FirebaseSettings();
-        }
-
-        string json = File.ReadAllText(BaseSettingsPath);
-        if (string.IsNullOrWhiteSpace(json))
-        {
-            return new FirebaseSettings();
-        }
-
-        var appSettings = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions);
-        var firebase = appSettings?.Firebase ?? new FirebaseSettings();
-
-        if (string.IsNullOrWhiteSpace(firebase.DatabaseId))
-        {
-            firebase.DatabaseId = "(default)";
-        }
-
-        if (string.IsNullOrWhiteSpace(firebase.CollectionName))
-        {
-            firebase.CollectionName = "residents";
-        }
-
-        return firebase;
+        return AppSettingsStore.Load().Firebase;
     }
 
     /// <summary>
@@ -60,34 +29,9 @@ public static class FirebaseHelper
     {
         ArgumentNullException.ThrowIfNull(settings);
 
-        var payload = new AppSettings
-        {
-            Firebase = new FirebaseSettings
-            {
-                ProjectId = settings.ProjectId.Trim(),
-                DatabaseId = string.IsNullOrWhiteSpace(settings.DatabaseId) ? "(default)" : settings.DatabaseId.Trim(),
-                CredentialsPath = settings.CredentialsPath.Trim(),
-                CollectionName = string.IsNullOrWhiteSpace(settings.CollectionName) ? "residents" : settings.CollectionName.Trim()
-            }
-        };
-
-        string json = JsonSerializer.Serialize(payload, JsonOptions);
-        File.WriteAllText(BaseSettingsPath, json);
-
-        // Also update the source project's appsettings.json when launched from Visual Studio (bin\Debug\net8.0-windows).
-        string? projectSettingsPath = TryFindProjectSettingsPath();
-        if (!string.IsNullOrWhiteSpace(projectSettingsPath) &&
-            !string.Equals(projectSettingsPath, BaseSettingsPath, StringComparison.OrdinalIgnoreCase))
-        {
-            try
-            {
-                File.WriteAllText(projectSettingsPath, json);
-            }
-            catch
-            {
-                // Ignore if source directory is read-only.
-            }
-        }
+        AppSettings current = AppSettingsStore.Load();
+        current.Firebase = settings;
+        AppSettingsStore.Save(current);
     }
 
     /// <summary>
@@ -176,29 +120,5 @@ public static class FirebaseHelper
         }
 
         return await builder.BuildAsync().ConfigureAwait(false);
-    }
-
-    private static string? TryFindProjectSettingsPath()
-    {
-        try
-        {
-            var dir = new DirectoryInfo(AppContext.BaseDirectory);
-            while (dir is not null)
-            {
-                if (dir.GetFiles("*.csproj").Length > 0)
-                {
-                    string candidate = Path.Combine(dir.FullName, SettingsFileName);
-                    return File.Exists(candidate) ? candidate : null;
-                }
-
-                dir = dir.Parent;
-            }
-        }
-        catch
-        {
-            // Ignore traversal errors.
-        }
-
-        return null;
     }
 }

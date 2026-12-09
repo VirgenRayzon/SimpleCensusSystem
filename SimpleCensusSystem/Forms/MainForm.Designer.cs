@@ -24,7 +24,6 @@ partial class MainForm
 
         pnlHeader = new Panel();
         lblAppTitle = new Label();
-        lblAppSubtitle = new Label();
         lblSummaryStats = new Label();
         btnDatabaseConfig = new Button();
 
@@ -46,25 +45,30 @@ partial class MainForm
         lblHouseHint = new Label();
         lblOccupancyStatus = new Label();
         cmbOccupancyStatus = new ComboBox();
-        btnAdd = new Button();
-        btnUpdate = new Button();
-        btnDelete = new Button();
+        btnPrimaryAction = new Button();
         btnClear = new Button();
 
         pnlRecordsCard = new Panel();
         pnlToolbar = new Panel();
         lblRecordsTitle = new Label();
+        lblRecordsCount = new Label();
+        btnRefresh = new Button();
+        btnExportExcel = new Button();
+        btnDelete = new Button();
         lblSearch = new Label();
         txtSearch = new TextBox();
         lblFilterStatus = new Label();
         cmbFilterStatus = new ComboBox();
-        btnRefresh = new Button();
-        btnExportExcel = new Button();
+        lblSortBy = new Label();
+        cmbSortBy = new ComboBox();
+        btnSortDirection = new Button();
         dgvCensus = new DataGridView();
+        colSelect = new DataGridViewCheckBoxColumn();
         colFullName = new DataGridViewTextBoxColumn();
         colHouseNo = new DataGridViewTextBoxColumn();
         colOccupancyStatus = new DataGridViewTextBoxColumn();
         colCreatedAt = new DataGridViewTextBoxColumn();
+        colUpdatedAt = new DataGridViewTextBoxColumn();
 
         statusStrip = new StatusStrip();
         lblConnectionStatus = new ToolStripStatusLabel();
@@ -72,6 +76,7 @@ partial class MainForm
         pbLoading = new ToolStripProgressBar();
         errProvider = new ErrorProvider(components);
         inputHintToolTip = new ToolTip(components);
+        uiToolTip = new ToolTip(components);
 
         pnlHeader.SuspendLayout();
         pnlMain.SuspendLayout();
@@ -87,41 +92,30 @@ partial class MainForm
         pnlHeader.BackColor = Color.FromArgb(30, 58, 95);
         pnlHeader.Controls.Add(btnDatabaseConfig);
         pnlHeader.Controls.Add(lblSummaryStats);
-        pnlHeader.Controls.Add(lblAppSubtitle);
         pnlHeader.Controls.Add(lblAppTitle);
         pnlHeader.Dock = DockStyle.Top;
         pnlHeader.Location = new Point(0, 0);
         pnlHeader.Name = "pnlHeader";
         pnlHeader.Padding = new Padding(16, 10, 16, 10);
-        pnlHeader.Size = new Size(1100, 68);
+        pnlHeader.Size = new Size(1120, 68);
         pnlHeader.TabIndex = 0;
 
         // lblAppTitle
         lblAppTitle.AutoSize = true;
         lblAppTitle.Font = new Font("Segoe UI", 14.5F, FontStyle.Bold);
         lblAppTitle.ForeColor = Color.White;
-        lblAppTitle.Location = new Point(18, 10);
+        lblAppTitle.Location = new Point(18, 20);
         lblAppTitle.Name = "lblAppTitle";
         lblAppTitle.Size = new Size(211, 26);
         lblAppTitle.TabIndex = 0;
         lblAppTitle.Text = "Neighborhood Census System";
-
-        // lblAppSubtitle
-        lblAppSubtitle.AutoSize = true;
-        lblAppSubtitle.Font = new Font("Segoe UI", 9F);
-        lblAppSubtitle.ForeColor = Color.FromArgb(203, 213, 225);
-        lblAppSubtitle.Location = new Point(20, 38);
-        lblAppSubtitle.Name = "lblAppSubtitle";
-        lblAppSubtitle.Size = new Size(256, 15);
-        lblAppSubtitle.TabIndex = 1;
-        lblAppSubtitle.Text = "SQL Server / LocalDB  |  Firebase  |  Excel Export Ready";
 
         // lblSummaryStats
         lblSummaryStats.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         lblSummaryStats.AutoSize = false;
         lblSummaryStats.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
         lblSummaryStats.ForeColor = Color.FromArgb(226, 232, 240);
-        lblSummaryStats.Location = new Point(510, 22);
+        lblSummaryStats.Location = new Point(530, 22);
         lblSummaryStats.Name = "lblSummaryStats";
         lblSummaryStats.Size = new Size(430, 24);
         lblSummaryStats.TabIndex = 2;
@@ -136,7 +130,7 @@ partial class MainForm
         btnDatabaseConfig.FlatStyle = FlatStyle.Flat;
         btnDatabaseConfig.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         btnDatabaseConfig.ForeColor = Color.White;
-        btnDatabaseConfig.Location = new Point(954, 17);
+        btnDatabaseConfig.Location = new Point(974, 17);
         btnDatabaseConfig.Name = "btnDatabaseConfig";
         btnDatabaseConfig.Size = new Size(128, 34);
         btnDatabaseConfig.TabIndex = 3;
@@ -157,16 +151,14 @@ partial class MainForm
         pnlMain.Padding = new Padding(12);
         pnlMain.RowCount = 1;
         pnlMain.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        pnlMain.Size = new Size(1100, 560);
+        pnlMain.Size = new Size(1120, 560);
         pnlMain.TabIndex = 1;
 
         // pnlInputCard
         pnlInputCard.BackColor = Color.White;
         pnlInputCard.BorderStyle = BorderStyle.FixedSingle;
         pnlInputCard.Controls.Add(btnClear);
-        pnlInputCard.Controls.Add(btnDelete);
-        pnlInputCard.Controls.Add(btnUpdate);
-        pnlInputCard.Controls.Add(btnAdd);
+        pnlInputCard.Controls.Add(btnPrimaryAction);
         pnlInputCard.Controls.Add(cmbOccupancyStatus);
         pnlInputCard.Controls.Add(lblOccupancyStatus);
         pnlInputCard.Controls.Add(lblHouseHint);
@@ -360,52 +352,20 @@ partial class MainForm
         cmbOccupancyStatus.TabIndex = 15;
         cmbOccupancyStatus.SelectedIndexChanged += InputField_TextChanged;
 
-        // btnAdd
-        btnAdd.BackColor = Color.FromArgb(37, 99, 235);
-        btnAdd.Cursor = Cursors.Hand;
-        btnAdd.FlatAppearance.BorderSize = 0;
-        btnAdd.FlatStyle = FlatStyle.Flat;
-        btnAdd.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        btnAdd.ForeColor = Color.White;
-        btnAdd.Location = new Point(18, 404);
-        btnAdd.Name = "btnAdd";
-        btnAdd.Size = new Size(138, 38);
-        btnAdd.TabIndex = 16;
-        btnAdd.Text = "+ Add Resident";
-        btnAdd.UseVisualStyleBackColor = false;
-        btnAdd.Click += btnAdd_Click;
-
-        // btnUpdate
-        btnUpdate.BackColor = Color.FromArgb(217, 119, 6);
-        btnUpdate.Cursor = Cursors.Hand;
-        btnUpdate.Enabled = false;
-        btnUpdate.FlatAppearance.BorderSize = 0;
-        btnUpdate.FlatStyle = FlatStyle.Flat;
-        btnUpdate.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        btnUpdate.ForeColor = Color.White;
-        btnUpdate.Location = new Point(168, 404);
-        btnUpdate.Name = "btnUpdate";
-        btnUpdate.Size = new Size(138, 38);
-        btnUpdate.TabIndex = 17;
-        btnUpdate.Text = "Update";
-        btnUpdate.UseVisualStyleBackColor = false;
-        btnUpdate.Click += btnUpdate_Click;
-
-        // btnDelete
-        btnDelete.BackColor = Color.FromArgb(220, 38, 38);
-        btnDelete.Cursor = Cursors.Hand;
-        btnDelete.Enabled = false;
-        btnDelete.FlatAppearance.BorderSize = 0;
-        btnDelete.FlatStyle = FlatStyle.Flat;
-        btnDelete.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        btnDelete.ForeColor = Color.White;
-        btnDelete.Location = new Point(18, 452);
-        btnDelete.Name = "btnDelete";
-        btnDelete.Size = new Size(138, 38);
-        btnDelete.TabIndex = 18;
-        btnDelete.Text = "Delete";
-        btnDelete.UseVisualStyleBackColor = false;
-        btnDelete.Click += btnDelete_Click;
+        // btnPrimaryAction
+        btnPrimaryAction.BackColor = Color.FromArgb(37, 99, 235);
+        btnPrimaryAction.Cursor = Cursors.Hand;
+        btnPrimaryAction.FlatAppearance.BorderSize = 0;
+        btnPrimaryAction.FlatStyle = FlatStyle.Flat;
+        btnPrimaryAction.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        btnPrimaryAction.ForeColor = Color.White;
+        btnPrimaryAction.Location = new Point(18, 404);
+        btnPrimaryAction.Name = "btnPrimaryAction";
+        btnPrimaryAction.Size = new Size(170, 40);
+        btnPrimaryAction.TabIndex = 16;
+        btnPrimaryAction.Text = "+ Add Resident";
+        btnPrimaryAction.UseVisualStyleBackColor = false;
+        btnPrimaryAction.Click += btnPrimaryAction_Click;
 
         // btnClear
         btnClear.BackColor = Color.FromArgb(226, 232, 240);
@@ -414,10 +374,10 @@ partial class MainForm
         btnClear.FlatStyle = FlatStyle.Flat;
         btnClear.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
         btnClear.ForeColor = Color.FromArgb(51, 65, 85);
-        btnClear.Location = new Point(168, 452);
+        btnClear.Location = new Point(196, 404);
         btnClear.Name = "btnClear";
-        btnClear.Size = new Size(138, 38);
-        btnClear.TabIndex = 19;
+        btnClear.Size = new Size(110, 40);
+        btnClear.TabIndex = 17;
         btnClear.Text = "Clear Form";
         btnClear.UseVisualStyleBackColor = false;
         btnClear.Click += btnClear_Click;
@@ -431,74 +391,47 @@ partial class MainForm
         pnlRecordsCard.Location = new Point(371, 15);
         pnlRecordsCard.Name = "pnlRecordsCard";
         pnlRecordsCard.Padding = new Padding(14);
-        pnlRecordsCard.Size = new Size(714, 530);
+        pnlRecordsCard.Size = new Size(734, 530);
         pnlRecordsCard.TabIndex = 1;
 
         // pnlToolbar
-        pnlToolbar.Controls.Add(btnExportExcel);
-        pnlToolbar.Controls.Add(btnRefresh);
+        pnlToolbar.Controls.Add(btnSortDirection);
+        pnlToolbar.Controls.Add(cmbSortBy);
+        pnlToolbar.Controls.Add(lblSortBy);
         pnlToolbar.Controls.Add(cmbFilterStatus);
         pnlToolbar.Controls.Add(lblFilterStatus);
         pnlToolbar.Controls.Add(txtSearch);
         pnlToolbar.Controls.Add(lblSearch);
+        pnlToolbar.Controls.Add(btnDelete);
+        pnlToolbar.Controls.Add(btnExportExcel);
+        pnlToolbar.Controls.Add(btnRefresh);
+        pnlToolbar.Controls.Add(lblRecordsCount);
         pnlToolbar.Controls.Add(lblRecordsTitle);
         pnlToolbar.Dock = DockStyle.Top;
         pnlToolbar.Location = new Point(14, 14);
         pnlToolbar.Name = "pnlToolbar";
-        pnlToolbar.Size = new Size(684, 76);
+        pnlToolbar.Size = new Size(704, 82);
         pnlToolbar.TabIndex = 0;
 
         // lblRecordsTitle
         lblRecordsTitle.AutoSize = true;
         lblRecordsTitle.Font = new Font("Segoe UI", 11.5F, FontStyle.Bold);
         lblRecordsTitle.ForeColor = Color.FromArgb(15, 23, 42);
-        lblRecordsTitle.Location = new Point(0, 2);
+        lblRecordsTitle.Location = new Point(0, 6);
         lblRecordsTitle.Name = "lblRecordsTitle";
         lblRecordsTitle.Size = new Size(125, 21);
         lblRecordsTitle.TabIndex = 0;
         lblRecordsTitle.Text = "Census Records";
 
-        // lblSearch
-        lblSearch.AutoSize = true;
-        lblSearch.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-        lblSearch.ForeColor = Color.FromArgb(71, 85, 105);
-        lblSearch.Location = new Point(0, 42);
-        lblSearch.Name = "lblSearch";
-        lblSearch.Size = new Size(49, 15);
-        lblSearch.TabIndex = 1;
-        lblSearch.Text = "Search:";
-
-        // txtSearch
-        txtSearch.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        txtSearch.Font = new Font("Segoe UI", 9.5F);
-        txtSearch.Location = new Point(55, 38);
-        txtSearch.Name = "txtSearch";
-        txtSearch.PlaceholderText = "Search name or house no. (e.g., 189-B)...";
-        txtSearch.Size = new Size(242, 24);
-        txtSearch.TabIndex = 2;
-        txtSearch.TextChanged += FilterCriteria_Changed;
-
-        // lblFilterStatus
-        lblFilterStatus.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        lblFilterStatus.AutoSize = true;
-        lblFilterStatus.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-        lblFilterStatus.ForeColor = Color.FromArgb(71, 85, 105);
-        lblFilterStatus.Location = new Point(307, 42);
-        lblFilterStatus.Name = "lblFilterStatus";
-        lblFilterStatus.Size = new Size(45, 15);
-        lblFilterStatus.TabIndex = 3;
-        lblFilterStatus.Text = "Status:";
-
-        // cmbFilterStatus
-        cmbFilterStatus.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        cmbFilterStatus.DropDownStyle = ComboBoxStyle.DropDownList;
-        cmbFilterStatus.Font = new Font("Segoe UI", 9.5F);
-        cmbFilterStatus.FormattingEnabled = true;
-        cmbFilterStatus.Location = new Point(358, 38);
-        cmbFilterStatus.Name = "cmbFilterStatus";
-        cmbFilterStatus.Size = new Size(106, 24);
-        cmbFilterStatus.TabIndex = 4;
-        cmbFilterStatus.SelectedIndexChanged += FilterCriteria_Changed;
+        // lblRecordsCount
+        lblRecordsCount.AutoSize = true;
+        lblRecordsCount.Font = new Font("Segoe UI", 9F);
+        lblRecordsCount.ForeColor = Color.FromArgb(100, 116, 139);
+        lblRecordsCount.Location = new Point(132, 9);
+        lblRecordsCount.Name = "lblRecordsCount";
+        lblRecordsCount.Size = new Size(64, 15);
+        lblRecordsCount.TabIndex = 1;
+        lblRecordsCount.Text = "0 records";
 
         // btnRefresh
         btnRefresh.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -508,10 +441,10 @@ partial class MainForm
         btnRefresh.FlatStyle = FlatStyle.Flat;
         btnRefresh.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         btnRefresh.ForeColor = Color.FromArgb(30, 41, 59);
-        btnRefresh.Location = new Point(474, 35);
+        btnRefresh.Location = new Point(458, 2);
         btnRefresh.Name = "btnRefresh";
-        btnRefresh.Size = new Size(88, 30);
-        btnRefresh.TabIndex = 5;
+        btnRefresh.Size = new Size(84, 30);
+        btnRefresh.TabIndex = 2;
         btnRefresh.Text = "Refresh";
         btnRefresh.UseVisualStyleBackColor = false;
         btnRefresh.Click += btnRefresh_Click;
@@ -524,13 +457,111 @@ partial class MainForm
         btnExportExcel.FlatStyle = FlatStyle.Flat;
         btnExportExcel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         btnExportExcel.ForeColor = Color.White;
-        btnExportExcel.Location = new Point(570, 35);
+        btnExportExcel.Location = new Point(550, 2);
         btnExportExcel.Name = "btnExportExcel";
-        btnExportExcel.Size = new Size(114, 30);
-        btnExportExcel.TabIndex = 6;
+        btnExportExcel.Size = new Size(110, 30);
+        btnExportExcel.TabIndex = 3;
         btnExportExcel.Text = "Export Excel";
         btnExportExcel.UseVisualStyleBackColor = false;
         btnExportExcel.Click += btnExportExcel_Click;
+
+        // btnDelete (icon-only trash button beside Export Excel)
+        btnDelete.AccessibleName = "Delete selected residents";
+        btnDelete.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnDelete.BackColor = Color.FromArgb(226, 232, 240);
+        btnDelete.Cursor = Cursors.Hand;
+        btnDelete.Enabled = false;
+        btnDelete.FlatAppearance.BorderSize = 0;
+        btnDelete.FlatStyle = FlatStyle.Flat;
+        btnDelete.ForeColor = Color.White;
+        btnDelete.Location = new Point(668, 2);
+        btnDelete.Name = "btnDelete";
+        btnDelete.Size = new Size(36, 30);
+        btnDelete.TabIndex = 4;
+        btnDelete.Text = string.Empty;
+        btnDelete.UseVisualStyleBackColor = false;
+        btnDelete.Click += btnDelete_Click;
+        btnDelete.Paint += btnDelete_Paint;
+
+        // lblSearch
+        lblSearch.AutoSize = true;
+        lblSearch.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        lblSearch.ForeColor = Color.FromArgb(71, 85, 105);
+        lblSearch.Location = new Point(0, 49);
+        lblSearch.Name = "lblSearch";
+        lblSearch.Size = new Size(49, 15);
+        lblSearch.TabIndex = 5;
+        lblSearch.Text = "Search:";
+
+        // txtSearch
+        txtSearch.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        txtSearch.Font = new Font("Segoe UI", 9.5F);
+        txtSearch.Location = new Point(55, 45);
+        txtSearch.Name = "txtSearch";
+        txtSearch.PlaceholderText = "Search name or house no. (e.g., 189-B)...";
+        txtSearch.Size = new Size(259, 24);
+        txtSearch.TabIndex = 6;
+        txtSearch.TextChanged += FilterOrSortCriteria_Changed;
+
+        // lblFilterStatus
+        lblFilterStatus.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        lblFilterStatus.AutoSize = true;
+        lblFilterStatus.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        lblFilterStatus.ForeColor = Color.FromArgb(71, 85, 105);
+        lblFilterStatus.Location = new Point(324, 49);
+        lblFilterStatus.Name = "lblFilterStatus";
+        lblFilterStatus.Size = new Size(45, 15);
+        lblFilterStatus.TabIndex = 7;
+        lblFilterStatus.Text = "Status:";
+
+        // cmbFilterStatus
+        cmbFilterStatus.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        cmbFilterStatus.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbFilterStatus.Font = new Font("Segoe UI", 9.5F);
+        cmbFilterStatus.FormattingEnabled = true;
+        cmbFilterStatus.Location = new Point(373, 45);
+        cmbFilterStatus.Name = "cmbFilterStatus";
+        cmbFilterStatus.Size = new Size(96, 24);
+        cmbFilterStatus.TabIndex = 8;
+        cmbFilterStatus.SelectedIndexChanged += FilterOrSortCriteria_Changed;
+
+        // lblSortBy
+        lblSortBy.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        lblSortBy.AutoSize = true;
+        lblSortBy.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        lblSortBy.ForeColor = Color.FromArgb(71, 85, 105);
+        lblSortBy.Location = new Point(479, 49);
+        lblSortBy.Name = "lblSortBy";
+        lblSortBy.Size = new Size(34, 15);
+        lblSortBy.TabIndex = 9;
+        lblSortBy.Text = "Sort:";
+
+        // cmbSortBy
+        cmbSortBy.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        cmbSortBy.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbSortBy.Font = new Font("Segoe UI", 9.5F);
+        cmbSortBy.FormattingEnabled = true;
+        cmbSortBy.Location = new Point(517, 45);
+        cmbSortBy.Name = "cmbSortBy";
+        cmbSortBy.Size = new Size(135, 24);
+        cmbSortBy.TabIndex = 10;
+        cmbSortBy.SelectedIndexChanged += cmbSortBy_SelectedIndexChanged;
+
+        // btnSortDirection
+        btnSortDirection.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnSortDirection.BackColor = Color.FromArgb(241, 245, 249);
+        btnSortDirection.Cursor = Cursors.Hand;
+        btnSortDirection.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+        btnSortDirection.FlatStyle = FlatStyle.Flat;
+        btnSortDirection.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        btnSortDirection.ForeColor = Color.FromArgb(30, 41, 59);
+        btnSortDirection.Location = new Point(658, 45);
+        btnSortDirection.Name = "btnSortDirection";
+        btnSortDirection.Size = new Size(46, 24);
+        btnSortDirection.TabIndex = 11;
+        btnSortDirection.Text = "Asc";
+        btnSortDirection.UseVisualStyleBackColor = false;
+        btnSortDirection.Click += btnSortDirection_Click;
 
         // dgvCensus
         dgvCensus.AllowUserToAddRows = false;
@@ -554,7 +585,7 @@ partial class MainForm
         dgvCensus.ColumnHeadersDefaultCellStyle = gridHeaderStyle;
         dgvCensus.ColumnHeadersHeight = 36;
         dgvCensus.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-        dgvCensus.Columns.AddRange(colFullName, colHouseNo, colOccupancyStatus, colCreatedAt);
+        dgvCensus.Columns.AddRange(colSelect, colFullName, colHouseNo, colOccupancyStatus, colCreatedAt, colUpdatedAt);
         gridCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
         gridCellStyle.BackColor = Color.White;
         gridCellStyle.Font = new Font("Segoe UI", 9.5F);
@@ -567,44 +598,68 @@ partial class MainForm
         dgvCensus.Dock = DockStyle.Fill;
         dgvCensus.EnableHeadersVisualStyles = false;
         dgvCensus.GridColor = Color.FromArgb(226, 232, 240);
-        dgvCensus.Location = new Point(14, 90);
+        dgvCensus.Location = new Point(14, 96);
         dgvCensus.MultiSelect = false;
         dgvCensus.Name = "dgvCensus";
         dgvCensus.ReadOnly = true;
         dgvCensus.RowHeadersVisible = false;
         dgvCensus.RowTemplate.Height = 32;
         dgvCensus.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        dgvCensus.Size = new Size(684, 424);
+        dgvCensus.Size = new Size(704, 418);
         dgvCensus.TabIndex = 1;
         dgvCensus.CellClick += dgvCensus_CellClick;
+        dgvCensus.CellPainting += dgvCensus_CellPainting;
+        dgvCensus.ColumnHeaderMouseClick += dgvCensus_ColumnHeaderMouseClick;
+
+        // colSelect
+        colSelect.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+        colSelect.HeaderText = "";
+        colSelect.MinimumWidth = 36;
+        colSelect.Name = "colSelect";
+        colSelect.ReadOnly = true;
+        colSelect.Resizable = DataGridViewTriState.False;
+        colSelect.SortMode = DataGridViewColumnSortMode.NotSortable;
+        colSelect.Width = 36;
 
         // colFullName
         colFullName.DataPropertyName = "FullName";
-        colFullName.FillWeight = 40F;
+        colFullName.FillWeight = 34F;
         colFullName.HeaderText = "Full Name";
         colFullName.Name = "colFullName";
         colFullName.ReadOnly = true;
+        colFullName.SortMode = DataGridViewColumnSortMode.Programmatic;
 
         // colHouseNo
         colHouseNo.DataPropertyName = "FormattedHouseNo";
-        colHouseNo.FillWeight = 18F;
+        colHouseNo.FillWeight = 14F;
         colHouseNo.HeaderText = "House No.";
         colHouseNo.Name = "colHouseNo";
         colHouseNo.ReadOnly = true;
+        colHouseNo.SortMode = DataGridViewColumnSortMode.Programmatic;
 
         // colOccupancyStatus
         colOccupancyStatus.DataPropertyName = "OccupancyStatus";
-        colOccupancyStatus.FillWeight = 18F;
+        colOccupancyStatus.FillWeight = 13F;
         colOccupancyStatus.HeaderText = "Status";
         colOccupancyStatus.Name = "colOccupancyStatus";
         colOccupancyStatus.ReadOnly = true;
+        colOccupancyStatus.SortMode = DataGridViewColumnSortMode.Programmatic;
 
         // colCreatedAt
         colCreatedAt.DataPropertyName = "FormattedCreatedAt";
-        colCreatedAt.FillWeight = 24F;
+        colCreatedAt.FillWeight = 20F;
         colCreatedAt.HeaderText = "Date Recorded";
         colCreatedAt.Name = "colCreatedAt";
         colCreatedAt.ReadOnly = true;
+        colCreatedAt.SortMode = DataGridViewColumnSortMode.Programmatic;
+
+        // colUpdatedAt
+        colUpdatedAt.DataPropertyName = "FormattedUpdatedAt";
+        colUpdatedAt.FillWeight = 19F;
+        colUpdatedAt.HeaderText = "Latest Update";
+        colUpdatedAt.Name = "colUpdatedAt";
+        colUpdatedAt.ReadOnly = true;
+        colUpdatedAt.SortMode = DataGridViewColumnSortMode.Programmatic;
 
         // statusStrip
         statusStrip.BackColor = Color.White;
@@ -612,7 +667,7 @@ partial class MainForm
         statusStrip.Location = new Point(0, 628);
         statusStrip.Name = "statusStrip";
         statusStrip.Padding = new Padding(8, 0, 14, 0);
-        statusStrip.Size = new Size(1100, 26);
+        statusStrip.Size = new Size(1120, 26);
         statusStrip.TabIndex = 2;
 
         // lblConnectionStatus
@@ -624,7 +679,7 @@ partial class MainForm
 
         // lblActionStatus
         lblActionStatus.Name = "lblActionStatus";
-        lblActionStatus.Size = new Size(810, 21);
+        lblActionStatus.Size = new Size(830, 21);
         lblActionStatus.Spring = true;
         lblActionStatus.Text = "Ready";
         lblActionStatus.TextAlign = ContentAlignment.MiddleLeft;
@@ -648,12 +703,12 @@ partial class MainForm
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(241, 245, 249);
-        ClientSize = new Size(1100, 654);
+        ClientSize = new Size(1120, 654);
         Controls.Add(pnlMain);
         Controls.Add(pnlHeader);
         Controls.Add(statusStrip);
         Font = new Font("Segoe UI", 9F);
-        MinimumSize = new Size(1020, 640);
+        MinimumSize = new Size(1040, 640);
         Name = "MainForm";
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Neighborhood Census System";
@@ -677,7 +732,6 @@ partial class MainForm
 
     private Panel pnlHeader = null!;
     private Label lblAppTitle = null!;
-    private Label lblAppSubtitle = null!;
     private Label lblSummaryStats = null!;
     private Button btnDatabaseConfig = null!;
     private TableLayoutPanel pnlMain = null!;
@@ -698,28 +752,34 @@ partial class MainForm
     private Label lblHouseHint = null!;
     private Label lblOccupancyStatus = null!;
     private ComboBox cmbOccupancyStatus = null!;
-    private Button btnAdd = null!;
-    private Button btnUpdate = null!;
-    private Button btnDelete = null!;
+    private Button btnPrimaryAction = null!;
     private Button btnClear = null!;
     private Panel pnlRecordsCard = null!;
     private Panel pnlToolbar = null!;
     private Label lblRecordsTitle = null!;
+    private Label lblRecordsCount = null!;
     private Label lblSearch = null!;
     private TextBox txtSearch = null!;
     private Label lblFilterStatus = null!;
     private ComboBox cmbFilterStatus = null!;
+    private Label lblSortBy = null!;
+    private ComboBox cmbSortBy = null!;
+    private Button btnSortDirection = null!;
     private Button btnRefresh = null!;
     private Button btnExportExcel = null!;
+    private Button btnDelete = null!;
     private DataGridView dgvCensus = null!;
+    private DataGridViewCheckBoxColumn colSelect = null!;
     private DataGridViewTextBoxColumn colFullName = null!;
     private DataGridViewTextBoxColumn colHouseNo = null!;
     private DataGridViewTextBoxColumn colOccupancyStatus = null!;
     private DataGridViewTextBoxColumn colCreatedAt = null!;
+    private DataGridViewTextBoxColumn colUpdatedAt = null!;
     private StatusStrip statusStrip = null!;
     private ToolStripStatusLabel lblConnectionStatus = null!;
     private ToolStripStatusLabel lblActionStatus = null!;
     private ToolStripProgressBar pbLoading = null!;
     private ErrorProvider errProvider = null!;
     private ToolTip inputHintToolTip = null!;
+    private ToolTip uiToolTip = null!;
 }

@@ -58,4 +58,20 @@ public class Resident
         CreatedAt == default
             ? "-"
             : CreatedAt.ToDateTime().ToLocalTime().ToString("yyyy-MM-dd hh:mm tt");
+
+    /// <summary>
+    /// Human-readable local last-updated date and time, or "-" when never updated.
+    /// </summary>
+    public string FormattedUpdatedAt =>
+        UpdatedAt is null || UpdatedAt.Value == default
+            ? "-"
+            : UpdatedAt.Value.ToDateTime().ToLocalTime().ToString("yyyy-MM-dd hh:mm tt");
+
+    /// <summary>
+    /// Effective timestamp used when sorting by latest update (UpdatedAt when present, otherwise CreatedAt).
+    /// </summary>
+    public Timestamp LatestActivityAt =>
+        UpdatedAt is not null && UpdatedAt.Value != default
+            ? UpdatedAt.Value
+            : CreatedAt;
 }

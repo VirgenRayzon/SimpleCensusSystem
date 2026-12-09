@@ -136,4 +136,35 @@ public sealed class CensusRepository : ICensusRepository
 
         await docRef.DeleteAsync(cancellationToken: timeoutCts.Token).ConfigureAwait(false);
     }
+
+    public async Task DeleteResidentsAsync(IReadOnlyCollection<string> residentIds, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(residentIds);
+
+        List<string> uniqueIds = residentIds
+            .Where(id => !string.IsNullOrWhiteSpace(id))
+            .Select(id => id.Trim())
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        if (uniqueIds.Count == 0)
+        {
+            throw new ArgumentException("At least one resident ID is required for bulk deletion.", nameof(residentIds));
+        }
+
+        using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeoutCts.CancelAfter(OperationTimeout);
+
+        // Firestore WriteBatch supports up to 500 operations per commit.
+        foreach (string[] chunk in uniqueIds.Chunk(500))
+        {
+            WriteBatch batch = _db.StartBatch();
+            foreach (string id in chunk)
+            {
+                batch.Delete(_db.Collection(_collectionName).Document(id));
+            }
+
+            await batch.CommitAsync(timeoutCts.Token).ConfigureAwait(false);
+        }
+    }
 }

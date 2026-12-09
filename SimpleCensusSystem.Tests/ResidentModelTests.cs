@@ -63,4 +63,20 @@ public class ResidentModelTests
         Assert.Equal("-", unset.FormattedCreatedAt);
         Assert.NotEqual("-", set.FormattedCreatedAt);
     }
+
+    [Fact]
+    public void FormattedUpdatedAt_AndLatestActivityAt_RespectUpdatedAtFallback()
+    {
+        Timestamp created = Timestamp.FromDateTime(new DateTime(2026, 12, 1, 9, 0, 0, DateTimeKind.Utc));
+        Timestamp updated = Timestamp.FromDateTime(new DateTime(2026, 12, 5, 14, 30, 0, DateTimeKind.Utc));
+
+        var unedited = new Resident { CreatedAt = created, UpdatedAt = null };
+        var edited = new Resident { CreatedAt = created, UpdatedAt = updated };
+
+        Assert.Equal("-", unedited.FormattedUpdatedAt);
+        Assert.Equal(created, unedited.LatestActivityAt);
+
+        Assert.NotEqual("-", edited.FormattedUpdatedAt);
+        Assert.Equal(updated, edited.LatestActivityAt);
+    }
 }

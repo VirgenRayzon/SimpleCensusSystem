@@ -187,6 +187,54 @@ WHERE [Id] = @id;";
         }
     }
 
+    public async Task DeleteResidentsAsync(IReadOnlyCollection<string> residentIds, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(residentIds);
+
+        List<int> parsedIds = residentIds
+            .Where(id => !string.IsNullOrWhiteSpace(id))
+            .Distinct(StringComparer.Ordinal)
+            .Select(id => ParseResidentId(id, "deleting"))
+            .ToList();
+
+        if (parsedIds.Count == 0)
+        {
+            throw new ArgumentException("At least one resident ID is required for bulk deletion.", nameof(residentIds));
+        }
+
+        using var timeoutCts = CreateTimeoutCts(cancellationToken);
+
+        await using var connection = new SqlConnection(_connectionString);
+        await connection.OpenAsync(timeoutCts.Token).ConfigureAwait(false);
+
+        await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync(timeoutCts.Token).ConfigureAwait(false);
+        int totalDeleted = 0;
+
+        // Keep parameter count well below SQL Server's 2,100 parameter limit.
+        foreach (int[] chunk in parsedIds.Chunk(500))
+        {
+            var paramNames = new string[chunk.Length];
+            await using var command = new SqlCommand { Connection = connection, Transaction = transaction };
+
+            for (int i = 0; i < chunk.Length; i++)
+            {
+                string paramName = $"@id{i}";
+                paramNames[i] = paramName;
+                command.Parameters.Add(paramName, SqlDbType.Int).Value = chunk[i];
+            }
+
+            command.CommandText = $"DELETE FROM [dbo].{_escapedTableName} WHERE [Id] IN ({string.Join(", ", paramNames)});";
+            totalDeleted += await command.ExecuteNonQueryAsync(timeoutCts.Token).ConfigureAwait(false);
+        }
+
+        await transaction.CommitAsync(timeoutCts.Token).ConfigureAwait(false);
+
+        if (totalDeleted == 0)
+        {
+            throw new KeyNotFoundException("The selected resident records no longer exist.");
+        }
+    }
+
     private async Task EnsureNotDuplicateAsync(Resident resident, CancellationToken cancellationToken)
     {
         List<Resident> existing = await GetAllResidentsAsync(cancellationToken).ConfigureAwait(false);

@@ -12,4 +12,5 @@ public interface ICensusRepository
     Task<string> AddResidentAsync(Resident resident, CancellationToken cancellationToken = default);
     Task UpdateResidentAsync(Resident resident, CancellationToken cancellationToken = default);
     Task DeleteResidentAsync(string residentId, CancellationToken cancellationToken = default);
+    Task DeleteResidentsAsync(IReadOnlyCollection<string> residentIds, CancellationToken cancellationToken = default);
 }
